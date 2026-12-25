@@ -1,11 +1,7 @@
-# 每日一解
+# 开源项目
 
-把日常遇到的麻烦做成小工具。每个目录都有可运行的源码、复现方法、测试和适用范围。
-
-[浏览工具箱](https://zzzzz9999.github.io/daily-fixes/) · [MIT 开源许可](./LICENSE)
-
-| 日期 | 问题与源码 | 立即使用 |
+| 项目 | 用途 | 使用方式 |
 | --- | --- | --- |
-| 2026-12-25 | [001 · 一开代理，抖音等应用里的投屏设备就消失了](./2026-12-25-cast-check/) | [投屏自查](https://zzzzz9999.github.io/daily-fixes/2026-12-25-cast-check/) |
+| [Cast Check](./2026-12-25-cast-check/) | 对比投屏设备发现、连接与播放结果，核对局域网配置 | [命令行](./2026-12-25-cast-check/README.md#命令行) · [Python 连通测试](./2026-12-25-cast-check/README.md#局域网实测) · [网页版](https://zzzzz9999.github.io/daily-fixes/2026-12-25-cast-check/) |
 
-每个项目可单独使用。开源许可适用于此目录下的代码和说明，独立标注的内容除外。
+[项目目录](https://zzzzz9999.github.io/daily-fixes/) · [MIT 许可](./LICENSE)

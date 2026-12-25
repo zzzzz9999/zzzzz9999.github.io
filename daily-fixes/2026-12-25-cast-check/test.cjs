@@ -71,3 +71,41 @@ test("Only one same-subnet receiver on a demonstrated connection regression gets
   }
   assert.ok(!report("ok", "connect", "both").includes("192.168."));
 });
+
+const { spawnSync } = require("node:child_process");
+function cli(...args) {
+  const result = spawnSync(process.execPath, [require.resolve("./cast-check.cjs"), ...args],
+    { encoding: "utf8", timeout: 5000 });
+  assert.ifError(result.error);
+  return result;
+}
+
+test("CLI prints the same diagnosis as the web app, including optional probe data", () => {
+  const sample = cli("seen", "missing");
+  assert.equal(sample.status, 0);
+  assert.equal(sample.stdout.trim(), report("seen", "missing", "skip"));
+  const result = cli("ok", "connect", "off", "--json");
+  assert.equal(result.status, 0);
+  assert.deepEqual(JSON.parse(result.stdout), diagnose("ok", "connect", "off"));
+  assert.match(cli("--help").stdout, /net <手机 IPv4>/);
+});
+
+test("CLI compares the same devices using two different masks offline", () => {
+  const pair = ["net", "192.168.2.7", "192.168.3.199"];
+  const wide = cli(...pair, "255.255.254.0", "--json");
+  assert.equal(wide.status, 0);
+  assert.deepEqual(JSON.parse(wide.stdout), {
+    same: true, phoneNet: "192.168.2.0/23", screenNet: "192.168.2.0/23",
+  });
+  assert.match(cli(...pair, "24").stdout, /不在同一网段/);
+});
+
+test("CLI rejects bad or incomplete inputs with no output on stdout", () => {
+  for (const args of [["skip", "skip"], ["ok"], ["seen", "typo", "--json"], ["net"],
+    ["net", "192.168.2.7", "192.168.3.199", "255.0.255.0"]]) {
+    const result = cli(...args);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /--help/);
+  }
+});
