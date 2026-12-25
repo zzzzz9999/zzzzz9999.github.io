@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="对比开关代理时，抖音等应用的投屏按钮、设备发现、连接和播放结果。可选局域网实测和 IPv4 网段核对。">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>投屏自查 · 每日一解 001</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="core.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../index.html"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#144b43"/><path d="M8 16h16M16 8v16" stroke="#ecfaaf" stroke-width="4"/><path d="M19 8h5v5" fill="none" stroke="#ecfaaf" stroke-width="2"/></svg>每日一解</a>
+    <a class="src" href="https://github.com/zzzzz9999/zzzzz9999.github.io/tree/main/daily-fixes/2026-12-25-cast-check">GitHub 源码 ↗</a>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="micro"><b>001</b> &nbsp;/&nbsp; CAST CHECK</p>
+        <h1>投屏卡在哪一步？</h1>
+        <p>在抖音等应用里点投屏，比较开关代理前后的结果。</p>
+      </div>
+      <svg class="device" viewBox="0 0 260 112" fill="none" stroke="#174a41" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 99h246" stroke="#cdd6cb" stroke-width="2"/>
+        <rect x="114" y="11" width="132" height="79" rx="9" fill="#fff"/>
+        <rect x="122" y="19" width="116" height="63" rx="4" fill="#d7f391" stroke="none"/>
+        <path d="m173 38 21 12-21 12z" fill="#174a41"/>
+        <path d="m143 91-6 8m80-8 6 8"/>
+        <g transform="translate(15 24) rotate(-8 23 36)">
+          <rect width="43" height="72" rx="9" fill="#fff"/>
+          <path d="M17 7h9m-8 57h7"/>
+          <rect x="6" y="13" width="31" height="44" rx="3" fill="#ffe0af" stroke="none"/>
+          <path d="M11 43a10 10 0 0 1 10 10m-10-17a17 17 0 0 1 17 17" stroke-width="2.6"/><circle cx="12" cy="52" r="2" fill="#174a41" stroke="none"/>
+        </g>
+        <path d="M70 54q6 5 3 12m4-21q13 10 7 24m1-33q19 15 10 36" stroke="#448064"/>
+      </svg>
+    </section>
+
+    <noscript>请启用 JavaScript 进行本地计算，或查看 GitHub 说明中的手动步骤。</noscript>
+    <div class="columns">
+      <section class="panel records">
+        <div class="row"><h2>记录投屏结果</h2><button type="button" class="plain" id="reset">重置</button></div>
+        <p class="hint">用同一台大屏、同一条视频。没用代理就只填第一项。</p>
+        <label for="off"><span class="dot"></span>关闭代理时</label>
+        <select id="off"></select>
+        <label for="on"><span class="dot active"></span>开启代理时</label>
+        <select id="on"></select>
+        <button type="button" class="example" id="example">试个例子 &nbsp;·&nbsp; 开代理后设备消失 <span>↗</span></button>
+        <details id="probeBox">
+          <summary>用电脑实测局域网 <small>选做</small></summary>
+          <p>在可信的家庭 Wi-Fi 上，用电脑运行 <a href="https://github.com/zzzzz9999/zzzzz9999.github.io/blob/main/daily-fixes/2026-12-25-cast-check/lan_check.py">lan_check.py</a>。把下方示例地址换成电脑的 Wi-Fi 地址。</p>
+          <code>python3 lan_check.py 192.168.1.8</code>
+          <p>3 分钟内，在手机浏览器开、关代理各打开一次终端给出的完整地址。两端出现相同的新核对码才算本次成功。<a href="https://github.com/zzzzz9999/zzzzz9999.github.io/tree/main/daily-fixes/2026-12-25-cast-check#局域网实测">操作说明</a></p>
+          <label for="probe">手机能打开电脑测试页吗？</label>
+          <select id="probe"></select>
+        </details>
+      </section>
+
+      <section class="panel result" aria-labelledby="title">
+        <div class="row"><p class="micro" id="state">排查步骤</p><span class="tag" id="count">等待记录</span></div>
+        <div class="track" aria-hidden="true">
+          <span>入口</span><span>发现</span><span>连接</span><span>播放</span>
+        </div>
+        <div aria-live="polite" aria-atomic="true" id="answer">
+          <h2 id="title">选一次实测结果</h2>
+          <p id="why"></p>
+          <p id="note" class="hint" hidden></p>
+          <p id="extra" hidden></p>
+          <ol id="steps"></ol>
+        </div>
+        <button id="copy" type="button" class="primary" hidden>复制排查单（不含地址）</button>
+        <textarea id="manual" rows="4" aria-label="长按复制排查单" readonly hidden></textarea>
+        <div role="status" id="feedback"></div>
+      </section>
+    </div>
+
+    <details class="panel subnet" id="netBox">
+      <summary>核对手机和大屏的网段 <small>选做</small></summary>
+      <p>仅适用于两端子网掩码相同的家庭 IPv4 网络。请在 Wi-Fi 详情里查实际地址和掩码，不要填 VPN 虚拟地址或网关。两端的掩码不一致或查不到时，跳过这项。</p>
+      <form id="lan" autocomplete="off">
+        <label>手机 IPv4<input id="phone" placeholder="192.168.1.23" maxlength="15" spellcheck="false" autocapitalize="off" required></label>
+        <label>大屏 IPv4<input id="screen" placeholder="192.168.1.48" maxlength="15" spellcheck="false" autocapitalize="off" required></label>
+        <label>共同掩码或前缀长度<input id="mask" placeholder="255.255.255.0 或 24" maxlength="15" spellcheck="false" autocapitalize="off" required></label>
+        <button class="primary" type="submit">核对网段</button>
+      </form>
+      <p id="netResult" role="status"></p>
+      <div id="ruleBox" hidden>
+        <h3>仅供 Mihomo 规则模式用户试用</h3>
+        <p>仅在日志显示发往这台大屏的连接误走代理时使用。先备份，在已有 <code>rules:</code> 列表中，放到会先匹配该地址的宽泛规则之前，与同级条目对齐。</p>
+        <code id="rule"></code>
+        <p>这条规则只处理发往该地址的单播。请在可信家庭网络复测，若无效或离开该网络就移除并重载配置。大屏换地址后要重新核对。</p>
+      </div>
+    </details>
+
+    <details class="panel help">
+      <summary>在哪里检查本地网络权限？</summary>
+      <p><strong>安卓</strong>　打开系统设置里的应用权限，查找本地网络或附近设备。具体名称和是否出现取决于系统、应用版本及投屏方式。<a href="https://developer.android.com/privacy-and-security/local-network-permission">Android 说明 ↗</a></p>
+      <p><strong>iPhone</strong>　打开「设置 → 隐私与安全性 → 本地网络」，核对你信任的投屏应用是否获准访问。<a href="https://support.apple.com/zh-cn/102229">Apple 说明 ↗</a></p>
+    </details>
+    <footer>网页根据你的记录在本机计算，不扫描设备，不上传表单。<br>实测脚本仅在你主动运行时启动临时测试页。</footer>
+  </main>
+</body>
+</html>
